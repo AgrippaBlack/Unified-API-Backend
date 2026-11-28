@@ -1,0 +1,51 @@
+services:
+  mysql:
+    image: mysql:8
+    container_name: unifyapi-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+      MYSQL_DATABASE: UnifiedAPIs
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - unifyapi-net
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p${MYSQL_ROOT_PASSWORD:-rootpass}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: unifyapi-backend
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - unifyapi-net
+    environment:
+      DATABASE_URL: jdbc:mysql://mysql:3306/UnifiedAPIs
+      DATABASE_USERNAME: root
+      DATABASE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpass}
+      JWT_SECRET: ${JWT_SECRET}
+      JASYPT_PASSWORD: ${JASYPT_PASSWORD}
+      AMAZON_APP_ID: ${AMAZON_APP_ID:-placeholder}
+      AMAZON_CLIENT_ID: ${AMAZON_CLIENT_ID:-placeholder}
+      AMAZON_CLIENT_SECRET: ${AMAZON_CLIENT_SECRET:-placeholder}
+      STATE_EXPIRY_TIME: ${STATE_EXPIRY_TIME:-10}
+      CORS_ALLOWED_ORIGIN: http://localhost:5173
+
+volumes:
+  mysql_data:
+
+networks:
+  unifyapi-net:
+    name: unifyapi-shared

@@ -1,0 +1,2 @@
+ALTER TABLE sync_runs
+ADD COLUMN cancellation_requested BOOLEAN NOT NULL DEFAULT FALSE;

@@ -1,0 +1,1 @@
+ALTER TABLE oauth_state ADD COLUMN code_verifier VARCHAR(128) NULL AFTER expires_at;

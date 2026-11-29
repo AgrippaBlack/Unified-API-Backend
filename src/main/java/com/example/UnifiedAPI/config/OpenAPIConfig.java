@@ -19,7 +19,7 @@ import org.springframework.context.annotation.Configuration;
                 license = @License(name="MIT")
         ),
         servers = {
-                @Server(url="http://localhost:8080" , description = "Local Server")
+                @Server(url="/" , description = "Local Server")
         },
         security = @SecurityRequirement(name="bearerAuth")
 )

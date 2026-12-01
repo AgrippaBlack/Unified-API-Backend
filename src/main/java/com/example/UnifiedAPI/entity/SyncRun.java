@@ -53,6 +53,9 @@ public class SyncRun {
     @Column(name = "cancellation_requested",nullable = false)
     private boolean cancellationRequested = false;
 
+    @Column(name ="origin_correlation_id" , length = 64)
+    private String originCorrelationId;
+
     public SyncRun()
     {
         recordsDelivered=0;
@@ -171,6 +174,14 @@ public class SyncRun {
 
     public void setCancellationRequested(boolean cancellationRequested) {
         this.cancellationRequested = cancellationRequested;
+    }
+
+    public String getOriginCorrelationId() {
+        return originCorrelationId;
+    }
+
+    public void setOriginCorrelationId(String originCorrelationId) {
+        this.originCorrelationId = originCorrelationId;
     }
 
     @Override

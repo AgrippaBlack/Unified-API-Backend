@@ -12,6 +12,7 @@ import com.example.UnifiedAPI.util.SyncRunStatus;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -54,7 +55,7 @@ public class SyncScheduler {
         for(SyncRun run : runs)
         {
             try {
-               self.advanceOnePending(run.getId());
+                withRunCorrelation(run,()->self.advanceOnePending(run.getId()));
             }
             catch(Exception e)
             {
@@ -126,7 +127,7 @@ public class SyncScheduler {
         for(SyncRun run : runs)
         {
             try {
-                self.advanceOneTransforming(run.getId());
+                withRunCorrelation(run,()->self.advanceOneTransforming(run.getId()));
             } catch (Exception e) {
                 fail(run,"Transform Failed : "+e.getMessage(),e);
             }
@@ -168,7 +169,7 @@ public class SyncScheduler {
         for(SyncRun run : runs)
         {
             try {
-                self.advanceOneFetching(run.getId());
+                withRunCorrelation(run,()->self.advanceOneFetching(run.getId()));
             } catch (Exception e) {
                 fail(run,"Check Fetched failed with Message "+ e.getMessage(),e);
             }
@@ -219,7 +220,7 @@ public class SyncScheduler {
         }
         for(SyncRun run : runs) {
             try {
-                self.advanceOneForwarding(run.getId());
+                withRunCorrelation(run,()->self.advanceOneForwarding(run.getId()));
             } catch (Exception e) {
                 fail(run,"Advance Forwarding Failed with message :"+e.getMessage(),e);
             }
@@ -274,5 +275,29 @@ public class SyncScheduler {
            fail(run,"Advance Forwarding Failed : "+e.getMessage(),e);
        }
     }
+
+    private void withRunCorrelation(SyncRun run , Runnable work)
+    {
+        String previous = MDC.get("correlationId");
+        String id = run.getOriginCorrelationId();
+        if(( id == null)||(id.isBlank()))
+        {
+            id = "run-" + run.getId();
+        }
+        MDC.put("correlationId",id);
+        try {
+            work.run();
+        } finally {
+            if(previous != null)
+            {
+                MDC.put("correlationId" , previous);
+            }
+            else {
+                MDC.remove("correlationId");
+            }
+        }
+    }
+
+
 
 }

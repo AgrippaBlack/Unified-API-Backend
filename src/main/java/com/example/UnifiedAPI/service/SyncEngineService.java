@@ -17,6 +17,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 import org.springframework.http.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
@@ -74,6 +75,7 @@ public class SyncEngineService {
         run.setPipeline(pipeline);
         run.setStatus(SyncRunStatus.PENDING);
         run.setMappingVersion(fieldMapping.getVersion());
+        run.setOriginCorrelationId(MDC.get("correlationId"));
         syncRunRepository.save(run);
 
         log.info("Pipeline {} Triggered manully , created SyncRun {}",pipelineId,run.getId());

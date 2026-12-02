@@ -102,10 +102,13 @@ public class OAuthService {
     }
 
     @Transactional
-    public void handleCallBack(String authCode , String state)
+    public void handleCallBack(String authCode , String spapiAuthCode , String state)
     {
-        validateNotBlank(authCode , "Authorization Code");
         validateNotBlank(state,"State Parameter");
+
+        String oauthCallBackCode = ((authCode!=null)?authCode:spapiAuthCode);
+
+        validateNotBlank(oauthCallBackCode , "Authorization Code");
 
         OAuthState stored = oAuthStateRepository.findByState(state).orElseThrow(InvalidOAuthStateException::new);
 
@@ -129,7 +132,7 @@ public class OAuthService {
 
         String codeVerifier = stored.getCodeVerifier();
 
-        Map<String,String> tokens = provider.exchangeCodeForTokens(connector,authCode,redirectUri,codeVerifier);
+        Map<String,String> tokens = provider.exchangeCodeForTokens(connector,oauthCallBackCode,redirectUri,codeVerifier);
 
         Tenant tenant = tenantRepository.findById(stored.getTenantId()).orElseThrow(()->new TenantNotFoundException(stored.getTenantId()));
 

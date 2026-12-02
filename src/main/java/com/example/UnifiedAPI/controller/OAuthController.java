@@ -33,9 +33,9 @@ public class OAuthController {
     }
 
     @GetMapping("/callback")
-    public void callback(@RequestParam("code") String authCode , @RequestParam("state") String state, HttpServletResponse response) throws IOException
+    public void callback(@RequestParam("code") String authCode , @RequestParam("spapi_oauth_code") String spapiAuthCode , @RequestParam("state") String state, HttpServletResponse response) throws IOException
     {
-        oAuthService.handleCallBack(authCode,state);
+        oAuthService.handleCallBack(authCode,spapiAuthCode,state);
         response.sendRedirect(frontendSuccessRedirect);
     }
 

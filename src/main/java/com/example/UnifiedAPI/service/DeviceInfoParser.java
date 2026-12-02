@@ -1,5 +1,6 @@
 package com.example.UnifiedAPI.service;
 
+import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletRequest;
 import nl.basjes.parse.useragent.UserAgent;
 import nl.basjes.parse.useragent.UserAgentAnalyzer;
@@ -21,11 +22,22 @@ public class DeviceInfoParser {
                .build();
     }
 
+    @PostConstruct
+    void warmup()
+    {
+        parseUserAgent("\"Mozilla/5.0 (warmup) AppleWebKit/537.36\"", null);
+    }
+
+
     public DeviceInfo parse(HttpServletRequest request)
     {
         String userAgent = request.getHeader("User-Agent");
         String ipAddress = extractIpAddress(request);
+        return parseUserAgent(userAgent,ipAddress);
+    }
 
+    DeviceInfo parseUserAgent(String userAgent , String ipAddress)
+    {
         DeviceInfo info = new DeviceInfo();
         info.userAgent = userAgent;
         info.ipAddress = ipAddress;

@@ -51,6 +51,7 @@ public class AmazonOAuthProvider implements OAuthProvider{
         url.append(connector.getAuthUrl());
         url.append("?application_id=").append(appId);
         url.append("&state=").append(state);
+        url.append("&redirect_uri=").append(redirectUri);
 
         if(codeChallenge!=null && !codeChallenge.isBlank())
         {
@@ -102,7 +103,7 @@ public class AmazonOAuthProvider implements OAuthProvider{
 
         if(responseBody.containsKey(Constants.TOKEN_EXPIRES))
         {
-            tokens.put(Constants.TOKEN_EXPIRES,(String)responseBody.get(Constants.TOKEN_EXPIRES));
+            tokens.put(Constants.TOKEN_EXPIRES,String.valueOf(responseBody.get(Constants.TOKEN_EXPIRES)));
         }
         else {
             tokens.put(Constants.TOKEN_EXPIRES,Constants.DEFAULT_EXPIRES_IN);
